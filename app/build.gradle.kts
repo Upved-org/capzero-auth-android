@@ -20,6 +20,18 @@ android {
         resValue("string", "client_id", clientId)
         resValue("string", "resource", api)
     }
+    val loopbackCaDir = providers.gradleProperty("loopbackCaDir").orNull
+    if (loopbackCaDir != null) {
+        require(URI(providers.gradleProperty("authResource").get()).host == "localhost")
+        val caRoot = file(loopbackCaDir)
+        require(caRoot.walkTopDown().filter { it.isFile }.toList() == listOf(caRoot.resolve("raw/loopback_ca.crt"))) {
+            "The loopbackCaDir resource directory must contain only raw/loopback_ca.crt"
+        }
+        sourceSets.getByName("debug") {
+            manifest.srcFile("src/loopback/AndroidManifest.xml")
+            res.srcDirs("src/loopback/res", loopbackCaDir)
+        }
+    }
     buildFeatures { resValues = true }
 }
 dependencies {

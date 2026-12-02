@@ -15,3 +15,9 @@ Sign a customer in using their system browser, return to the installed app throu
 Install JDK 17 and Android SDK 36. Set `authHost`, `authClientId` and `authResource` in your local Gradle properties and select your own application ID in `app/build.gradle.kts`. Run `./gradlew :app:installDebug`. Register the SHA-256 certificate fingerprint from `./gradlew :app:signingReport` for this build. For distribution, register the Play app-signing fingerprint. In an existing Kotlin app, add the pinned AppAuth dependency, the verified receiver from AndroidManifest.xml and the flow and encrypted store from the example. The AES key stays in the device Keystore.
 
 Production has its own client, resource credential, permanent account hostname and verified sender. Build the production app with the production hostname and public client ID. Physical iOS builds need a provisioning profile with associated domains. Keep production signing material, the API credential, tokens and authentication logs out of the repository.
+
+## Test an API running on your computer
+
+For a private emulator test, bind your HTTPS API to loopback and use a certificate valid for `localhost`. Register its exact resource URL, for example `https://localhost:34321/api/me`. Put the public certificate of your local CA in `raw/loopback_ca.crt` in a directory outside this checkout. Keep the private key on the server.
+
+Run `adb reverse tcp:34321 tcp:34321`. Add `-PloopbackCaDir=/absolute/path/to/certificate-directory` to the debug build command above. The debug client trusts that CA only for `localhost`; the hosted sign-in page still uses system trust. Release builds use the normal Android trust settings. When finished, run `adb reverse --remove tcp:34321`.
